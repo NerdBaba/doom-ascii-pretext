@@ -33,7 +33,7 @@ function ensureBaseMetrics(): void {
   baseCharWidth = lines[0]?.width ?? BASE_FONT_PX * 0.6
 }
 
-/** Compute font size to fit game grid into container (no resolution change) */
+/** Fill viewport exactly with game grid */
 export function computeAsciiFit(
   resX: number,
   resY: number,
@@ -41,28 +41,22 @@ export function computeAsciiFit(
   containerCssHeight: number,
 ): AsciiRenderMetrics {
   ensureBaseMetrics()
-  const cellW = Math.ceil(baseCharWidth * 2)
 
-  // Font size that makes (resX * cellW) fit width
-  const fontForWidth = (containerCssWidth / (resX * cellW)) * BASE_FONT_PX
-  // Font size that makes (resY * fontPx) fit height
-  const fontForHeight = (containerCssHeight / resY) * (BASE_FONT_PX / BASE_FONT_PX)
-  const fontPx = Math.min(fontForWidth, fontForHeight)
+  // Cell dimensions to fill container exactly
+  const cellWidth = containerCssWidth / resX
+  const lineHeight = containerCssHeight / resY
 
-  // Measure at computed font size for exact dimensions
-  const font = `600 ${fontPx}px ${MONO_FAMILY}`
-  const prepared = prepareWithSegments('@', font, { whiteSpace: 'pre-wrap' })
-  const { lines } = layoutWithLines(prepared, 1e9, fontPx)
-  const charW = lines[0]?.width ?? fontPx * 0.6
-  const cellWidth = charW * 2
-  const lineH = fontPx
+  // Font size that matches these cell dimensions
+  // At base: charWidth*2 = cellWidth, fontPx = lineHeight
+  const baseCellWidth = baseCharWidth * 2
+  const fontPx = (cellWidth / baseCellWidth) * BASE_FONT_PX
 
   return {
     fontPx,
-    lineHeight: lineH,
-    cellWidth: cellWidth,
-    canvasCssWidth: cellWidth * resX,
-    canvasCssHeight: lineH * resY,
+    lineHeight,
+    cellWidth,
+    canvasCssWidth: containerCssWidth,
+    canvasCssHeight: containerCssHeight,
   }
 }
 
@@ -91,7 +85,6 @@ export function renderAsciiFrame(
 
   const base = bufferPtr >>> 2
   const gradLen = ASCII_GRAD.length
-  const cellW = m.cellWidth
 
   for (let row = 0; row < resY; row++) {
     const y = Math.round(row * m.lineHeight)
@@ -107,7 +100,7 @@ export function renderAsciiFrame(
       }
       const sum = r + g + b
       const ch = ASCII_GRAD[Math.min(gradLen - 1, Math.floor((sum * gradLen) / RGB_SUM_MAX))]!
-      const x = Math.round(col * cellW)
+      const x = Math.round(col * m.cellWidth)
       ctx.fillStyle = `rgb(${r},${g},${b})`
       const pair = ch + ch
       ctx.fillText(pair, x, y)

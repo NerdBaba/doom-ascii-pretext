@@ -137,7 +137,7 @@ export async function startDoomAscii(opts: StartDoomOptions): Promise<void> {
     const r = viewport.getBoundingClientRect()
     const rx = Module._doom_wasm_res_x()
     const ry = Module._doom_wasm_res_y()
-    metrics = computeAsciiFit(rx, ry, r.width - 2, r.height - 2)
+    metrics = computeAsciiFit(rx, ry, r.width, r.height)
     canvas.style.width = `${metrics.canvasCssWidth}px`
     canvas.style.height = `${metrics.canvasCssHeight}px`
   }
