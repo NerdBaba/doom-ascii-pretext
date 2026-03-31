@@ -1,33 +1,40 @@
-# Doom ASCII (Pretext)
+# Doom ASCII + Pretext
 
-Runs [doom-ascii](https://github.com/wojciech-graj/doom-ascii) in the browser as **WebAssembly**, with the same ASCII gradient rendering as the terminal port. **[@chenglou/pretext](https://github.com/chenglou/pretext)** picks a monospace size so the logical `RES×`×`RESY` grid fits the viewport (no reflow guessing).
+Doom rendered as text characters in the browser. The viewport is resizable and the text grid fills the entire area at any size.
 
-You must supply a legal **IWAD** (e.g. Doom shareware `doom1.wad`).
+Built with [doom-ascii](https://github.com/wojciech-graj/doom-ascii) (WebAssembly) and [@chenglou/pretext](https://github.com/chenglou/pretext) (monospace text measurement).
 
-## Setup
+## How it works
+
+The game runs as WebAssembly at 80x50 resolution. Each pixel is mapped to an ASCII character, colored by the original pixel's RGB value. Pretext measures the monospace font at startup and computes the exact character dimensions needed to fill the viewport. When you resize the window, only the font size changes — the game resolution stays the same, keeping the UI intact.
+
+## Running locally
 
 ```sh
 npm install
-npm run build:wasm   # needs Emscripten (emcc) on PATH — see below
 npm run dev
 ```
 
-Open the URL Vite prints (default `http://localhost:5173`), choose your IWAD, click the canvas, play.
+Place `doom1.wad` in the `public/` directory. The shareware WAD is freely available.
 
-## Scripts
+## Building
 
-- `npm run dev` — Vite dev server
-- `npm run build` — typecheck + production bundle to `dist/` (copy `public/wasm/` into `dist/` automatically)
-- `npm run build:wasm` — clone `third_party/doom-ascii` if needed, patch `d_main.c`, compile to `public/wasm/doomAscii.{js,wasm}`
-- `npm run preview` — serve `dist/`
+```sh
+npm run build
+```
 
-## Emscripten
+To rebuild the WASM (requires [Emscripten](https://emscripten.org)):
 
-Install [Emscripten](https://emscripten.org/docs/getting_started/downloads.html) so `emcc` is on your `PATH` (e.g. `brew install emscripten` on macOS).
+```sh
+npm run build:wasm
+```
 
-## Layout
+## Controls
 
-- **Game** — framebuffer from WASM; canvas draws doubled gradient characters like `doomgeneric_ascii.c`.
-- **HUD** — Pretext `prepareWithSegments` + `layoutWithLines` with `{ whiteSpace: 'pre-wrap' }`.
+Arrow keys to move, Space to fire, E to use, comma/period to strafe, Shift to run, 1-7 for weapons, Escape for menu.
 
-Use a named monospace stack in both CSS and Pretext (avoid `system-ui` for Pretext on macOS; see upstream Pretext README).
+## Credits
+
+- [doom-ascii](https://github.com/wojciech-graj/doom-ascii) by Wojciech Graj
+- [Pretext](https://github.com/chenglou/pretext) by Cheng Lou
+- [doomgeneric](https://github.com/ozkl/doomgeneric)
